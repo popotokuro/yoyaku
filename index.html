@@ -1,166 +1,175 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>予約カレンダー</title>
-<meta name="claude:search" content="LINE公式アカウント向けの予約カレンダー。月間カレンダーから日付と9時・13時の枠を選び、お名前を入れてLINEで予約リクエストを送ります。ナチュラルで落ち着いた配色のスマホ向けページ。予約フォーム、スケジュール表とも呼べます。">
 <style>
-:root{--bg:#f6f1e8;--card:#fffdf9;--tx:#4a4036;--sub:#9a8d7e;--bd:#e8dfd1;--ac:#7f9b7b;--acx:#fff;--ok:#6f8f6b;--ng:#c0705a;--mut:#f1ebe0;--adm:#b98363;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#f6f1e8;--card:#fffdf9;--tx:#4a4036;--sub:#9a8d7e;--bd:#e8dfd1;--ac:#5f7d5b;--acx:#fff;--ok:#5f7d5b;--ng:#b5654d;--mut:#f1ebe0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.5;letter-spacing:.02em}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.55;letter-spacing:.02em}
 .wrap{max-width:430px;margin:0 auto;padding:20px 14px 32px}
-header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin-bottom:16px}
+header{text-align:center;margin-bottom:16px}
 h1{margin:0;font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;font-weight:500;font-size:1.6rem;letter-spacing:.14em}
 h1 small{display:block;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:.68rem;color:var(--sub);letter-spacing:.25em;margin-top:2px}
-.tog{display:none;padding:3px;background:var(--mut);border-radius:999px}
-.tog button{border:0;background:none;color:var(--sub);padding:7px 22px;font-size:.82rem;border-radius:999px;cursor:pointer;font-family:inherit}
-.tog button.on{background:var(--ac);color:var(--acx)}
-body.admin .tog button.on{background:var(--adm)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px 12px;margin-bottom:14px;box-shadow:0 6px 22px rgba(120,100,70,.09)}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .nav b{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-weight:500;font-size:1.1rem;letter-spacing:.12em}
-.nav button{border:0;background:var(--mut);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:.78rem;cursor:pointer;font-family:inherit}
+.nav button{border:0;background:var(--mut);color:var(--tx);border-radius:999px;padding:7px 14px;font-size:.78rem;cursor:pointer;font-family:inherit}
+.nav button:disabled{opacity:.4;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .dow{text-align:center;font-size:.75rem;color:var(--sub);padding:4px 0}
-.dow:first-child{color:var(--ng)}.dow:nth-child(7){color:var(--ac)}
-.day{min-height:54px;border:0;border-radius:14px;background:transparent;color:var(--tx);padding:5px 1px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;font-family:inherit}
-.day.off{opacity:.45}
-.day:disabled{cursor:default}
-.day.sel{background:var(--mut);outline:1.5px solid var(--ac)}
-body.admin .day.sel{outline-color:var(--adm)}
-.day.today .n{background:var(--ac);color:var(--acx);border-radius:999px;padding:0 7px}
-.n{font-weight:500;font-size:.9rem}
+.dow:first-child{color:var(--ng)}
+.day{min-height:56px;border:0;border-radius:14px;background:transparent;color:var(--tx);padding:5px 1px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font-family:inherit}
+.day.off{color:var(--sub)}.day:disabled{cursor:default}
+.day.sel{background:var(--mut)}
+.day.today .n{border:1.5px solid var(--ac);border-radius:999px;padding:0 7px}
+.n{font-size:.95rem}
 .st{margin-top:auto;font-size:.62rem;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ok{color:var(--ok)}.ng{color:var(--ng)}.sm{color:var(--sub);font-size:.8rem}
+.ok{color:var(--ok)}.ng{color:var(--ng)}.sm{color:var(--sub);font-size:.82rem}
 .slots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
-.slot{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 4px;font-size:1rem;cursor:pointer;font-family:inherit}
+.slot{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 4px;font-size:1.05rem;cursor:pointer;font-family:inherit}
 .slot.sel{border-color:var(--ac);background:var(--ac);color:var(--acx)}
-.slot:disabled{background:var(--mut);color:var(--sub);opacity:.6;cursor:not-allowed}
-label{display:block;font-size:.85rem;margin:10px 0 4px}
-input,textarea,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
-.btn{width:100%;border:0;background:var(--ac);color:var(--acx);padding:13px;border-radius:999px;letter-spacing:.1em;cursor:pointer;font-family:inherit;margin-top:12px}
-body.admin .btn{background:var(--adm)}
-.btn:disabled{opacity:.4;cursor:default}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
-.row:last-child{border:0}.row select{width:150px}
-.fl{display:flex;gap:6px;margin-top:8px}.fl .btn{width:auto;margin:0;white-space:nowrap}
-.msg{background:var(--mut);border-left:4px solid var(--ac);padding:10px 12px;border-radius:14px;margin-top:10px}
+.slot:disabled{background:var(--mut);color:var(--sub);cursor:not-allowed}
+label{display:block;font-size:.85rem;margin:12px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.btn{width:100%;border:0;background:var(--ac);color:var(--acx);padding:13px;border-radius:999px;letter-spacing:.08em;cursor:pointer;font-family:inherit;margin-top:12px}
+.btn.sec{background:var(--mut);color:var(--tx)}
+.btn.in{width:auto;margin:0;padding:10px 16px;white-space:nowrap}
+.msg{background:var(--mut);border-left:4px solid var(--ac);padding:10px 12px;border-radius:14px;margin-top:12px;font-size:.88rem}
+.msg.bad{border-left-color:var(--ng)}
 .err{color:var(--ng);font-size:.85rem;margin-top:6px}
-.tag{display:inline-block;font-size:.7rem;padding:1px 8px;border-radius:999px;background:var(--adm);color:#fff;margin-left:6px}
+.lk,.lk2{color:var(--sub);font-size:.75rem}.lk2{color:var(--ac);font-size:inherit}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:.9rem}
+.fl{display:flex;gap:6px;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chk{display:flex;align-items:center;gap:4px;margin:0;padding:6px 10px;border:1px solid var(--bd);border-radius:999px;font-size:.9rem}
+.chk input{width:auto}
+h2{font-size:1rem;margin:0 0 4px;font-weight:600}
 </style>
 </head>
 <body><div id="root"></div>
-<script type="application/json" id="seed">{"status":{},"dayType":{}}</script>
 <script id="app">
+/*CONFIG-START*/
+// 設定: ここを書き換えると内容が変わります（管理用画面で保存しても同じです）
+// line: LINE公式アカウントのID / weeklyOff: 毎週休む曜日（0=日 1=月 2=火 3=水 4=木 5=金 6=土）
+// offDates: 休みの日（日付と表示名） / full: 埋まった枠（日付と時間）
+const CONFIG={
+ "line": "@520wwdkw",
+ "add": "https://lin.ee/8YKvFwr",
+ "slots": [
+  "09:00",
+  "13:00"
+ ],
+ "weeklyOff": [
+  0,
+  6
+ ],
+ "offDates": {
+  "2026-12-05": "お休み"
+ },
+ "full": [
+  "2026-12-22 09:00"
+ ]
+};
+/*CONFIG-END*/
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SL=["09:00","13:00"],DOW=["日","月","火","水","木","金","土"],LINE="@520wwdkw";
-const S=JSON.parse($("seed").textContent);S.status=S.status||{};S.dayType=S.dayType||{};S.pin=S.pin||"";
+const DOW=["日","月","火","水","木","金","土"];
 const pad=n=>String(n).padStart(2,"0"),fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const now=new Date(),today=fmt(now);
-let mode="customer",cur=new Date(now.getFullYear(),now.getMonth(),1),sel=null,pick=null,err="",custom=false,pending=false,own=false,art=null,pmsg="",saved=null,standalone=false,locking=false,perr="";
-try{saved=JSON.parse(sessionStorage.getItem("ui")||"null");sessionStorage.removeItem("ui");if(saved){sel=saved.sel||null;if(saved.cur){const q=saved.cur.split("-");cur=new Date(+q[0],+q[1]-1,1)}}}catch(e){}
-const isWE=d=>{const w=new Date(d+"T00:00:00").getDay();return w===0||w===6};
-const lab=d=>{const v=S.dayType[d];if(v==="__open")return"";return v||(isWE(d)?"お休み":"")};
-const st=(d,t)=>S.status[d+"|"+t]||"ok";
-const free=d=>SL.filter(t=>st(d,t)==="ok").length;
-const DK="rsv-draft";
-const H=async s=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("rsv:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent("rsv:"+s)))}};
-const dirty=()=>{pending=true;pmsg="";if(standalone)try{localStorage.setItem(DK,JSON.stringify({status:S.status,dayType:S.dayType,pin:S.pin}))}catch(e){}};
-const setDay=(d,v)=>{delete S.dayType[d];if(v)S.dayType[d]=v;else if(isWE(d))S.dayType[d]="__open";dirty()};
+const now=new Date(),today=fmt(now),thisMonth=new Date(now.getFullYear(),now.getMonth(),1);
+const cfg=JSON.parse(JSON.stringify(CONFIG));
+let admin=location.hash==="#admin",cur=thisMonth,sel=null,pick=null,err="",nmv="",smsg="";
+const hm=t=>t.replace(/^0/,"");
+const offLabel=d=>cfg.offDates[d]||(cfg.weeklyOff.includes(new Date(d+"T00:00:00").getDay())?"お休み":"");
+const isFull=(d,t)=>cfg.full.includes(d+" "+t);
+const passed=(d,t)=>d<today||(d===today&&new Date(d+"T"+t+":00")<=now);
+const avail=d=>cfg.slots.filter(t=>!passed(d,t)&&!isFull(d,t));
 
-$("root").innerHTML='<div class="wrap"><header><h1>Reservation<small>ご予約カレンダー</small></h1><div class="tog" id="tg"><button id="bC" class="on">お客様用</button><button id="bA">管理用</button></div></header><div class="card"><div class="nav"><button id="prev">‹ 前月</button><b id="ttl"></b><button id="next">次月 ›</button></div><div class="grid" id="cal"></div></div><div class="card" id="panel"></div><div class="card" id="pub" style="display:none"></div><div style="text-align:center"><a id="adm" href="#" style="display:none;font-size:.72rem;color:var(--sub)">管理者の方はこちら</a></div></div>';
+$("root").innerHTML='<div class="wrap"><header><h1>Reservation<small>ご予約カレンダー</small></h1></header><div id="main"></div><div style="text-align:center;margin-top:8px"><a id="adm" href="#admin" class="lk">管理者の方はこちら</a></div></div>';
+$("adm").onclick=e=>{e.preventDefault();admin=true;render()};
 
-function setMode(m){mode=m;pick=null;err="";custom=false;document.body.classList.toggle("admin",m==="admin");$("bC").classList.toggle("on",m==="customer");$("bA").classList.toggle("on",m==="admin");render()}
-$("bC").onclick=()=>setMode("customer");$("bA").onclick=()=>setMode("admin");
-$("prev").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
-$("next").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+function render(){$("adm").style.display=admin?"none":"";window.scrollTo(0,0);admin?adminView():custView()}
 
+function custView(){
+  $("main").innerHTML='<div class="card"><div class="nav"><button id="prev">‹ 前月</button><b id="ttl"></b><button id="next">次月 ›</button></div><div class="grid" id="cal"></div></div><div class="card" id="panel"></div>';
+  $("prev").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);calendar()};
+  $("next").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);calendar()};
+  calendar();panel();
+}
 function calendar(){
   $("ttl").textContent=cur.getFullYear()+"年"+(cur.getMonth()+1)+"月";
+  $("prev").disabled=cur<=thisMonth;
   let h=DOW.map(d=>'<div class="dow">'+d+'</div>').join("");
   const first=cur.getDay(),last=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
   for(let i=0;i<first;i++)h+="<div></div>";
   for(let d=1;d<=last;d++){
-    const ds=cur.getFullYear()+"-"+pad(cur.getMonth()+1)+"-"+pad(d),past=ds<today,lb=lab(ds);
+    const ds=cur.getFullYear()+"-"+pad(cur.getMonth()+1)+"-"+pad(d),lb=offLabel(ds),old=ds<today;
     let s="";
     if(lb)s='<span class="ng">'+esc(lb)+'</span>';
-    else if(!past)s=free(ds)>0?'<span class="ok">○ 残'+free(ds)+'</span>':(SL.every(t=>st(ds,t)==="ng")?'<span class="sm">× 不可</span>':'<span class="ng">× 満</span>');
-    const c=mode==="customer";
-    h+='<button class="day'+((c&&(past||lb))?" off":"")+(ds===sel?" sel":"")+(ds===today?" today":"")+'" data-d="'+ds+'"'+((c&&past)?" disabled":"")+'><span class="n">'+d+'</span><span class="st">'+s+'</span></button>';
+    else if(!old){const n=avail(ds).length;s=n>0?'<span class="ok">○ 残'+n+'</span>':(ds===today&&cfg.slots.every(t=>passed(ds,t))?'<span class="ng">受付終了</span>':'<span class="ng">× 満</span>')}
+    h+='<button class="day'+((old||lb)?" off":"")+(ds===sel?" sel":"")+(ds===today?" today":"")+'" data-d="'+ds+'"'+(old?" disabled":"")+'><span class="n">'+d+'</span><span class="st">'+s+'</span></button>';
   }
   $("cal").innerHTML=h;
-  $("cal").querySelectorAll(".day").forEach(el=>el.onclick=()=>{sel=el.dataset.d;locking=false;pick=null;err="";custom=false;render()});
+  $("cal").querySelectorAll(".day").forEach(el=>el.onclick=()=>{sel=el.dataset.d;pick=null;err="";calendar();panel()});
 }
-
 function panel(){
   const p=$("panel");
-  if(locking){
-    const ex=perr?'<div class="err">'+perr+'</div>':"";
-    p.innerHTML=S.pin?'<b>管理者ログイン</b><label>暗証番号</label><input id="pw" type="password" inputmode="numeric" autocomplete="off">'+ex+'<button class="btn" id="pl">ログイン</button>':'<b>管理用の暗証番号を設定</b><div class="sm">4桁以上の数字を決めてください。</div><input id="pw" type="password" inputmode="numeric" autocomplete="off" style="margin-top:8px">'+ex+'<button class="btn" id="pl">設定して入る</button>';
-    $("pl").onclick=async()=>{const v=$("pw").value.trim();
-      if(S.pin){if((await H(v))!==S.pin){perr="暗証番号が違います。";panel();return}}
-      else{if(!/^\d{4,}$/.test(v)){perr="4桁以上の数字で入力してください。";panel();return}S.pin=await H(v);dirty()}
-      locking=false;perr="";$("tg").style.display="inline-flex";setMode("admin")};
-    return}
-  if(!sel){p.innerHTML='<span class="sm">'+(mode==="admin"?"日付を選ぶと、その日の設定ができます。":"ご希望の日付を選んでください。")+'</span>';return}
-  const q=sel.split("-").map(Number),wd=DOW[new Date(q[0],q[1]-1,q[2]).getDay()];
-  const dt=q[0]+"年"+q[1]+"月"+q[2]+"日（"+wd+"）",title='<b>'+dt+'</b>',lb=lab(sel);
-  if(mode==="customer"){
-    if(lb){p.innerHTML=title+'<div class="msg" style="border-left-color:var(--ng)">'+esc(lb)+'のため、この日はご予約いただけません。</div>';return}
-    let h=title+'<div class="slots">'+SL.map(t=>{const s=st(sel,t),l=s==="full"?"ご予約満":(s==="ng"?"ご予約不可":"");
-      return '<button class="slot'+(pick===t?" sel":"")+'" data-t="'+t+'"'+(l?" disabled":"")+'>'+t+(l?'<br><small>'+l+'</small>':"")+'</button>'}).join("")+'</div>';
-    if(pick)h+='<label>お名前（必須）</label><input id="nm" autocomplete="name"><label>ご要望（任意）</label><textarea id="nt" rows="2"></textarea>'+(err?'<div class="err">'+err+'</div>':"")+'<button class="btn" id="go">LINEで予約リクエストを送る</button><div class="sm" style="margin-top:8px">ボタンを押すとLINEが開き、予約内容が入力された状態になります。そのまま送信してください。確定のご連絡は公式アカウントよりお送りします。<br>初めての方は、先に<a href="https://lin.ee/8YKvFwr" style="color:var(--ac)">友だち追加</a>をお願いします。</div>';
-    else h+='<div class="sm">時間帯を選んでください。</div>';
-    p.innerHTML=h;
-    p.querySelectorAll(".slot").forEach(el=>el.onclick=()=>{pick=el.dataset.t;err="";render()});
-    if(pick)$("go").onclick=()=>{
-      const nm=$("nm").value.trim(),nt=$("nt").value.trim();
-      if(!nm){err="お名前を入力してください。";const k=nt;render();$("nt").value=k;return}
-      const msg="【ご予約リクエスト】\n日時："+dt+" "+pick+"\nお名前："+nm+(nt?"\nご要望："+nt:"");
-      location.href="https://line.me/R/oaMessage/"+LINE+"/?"+encodeURIComponent(msg)};
-  }else{
-    const kind=!lb?"":(["お休み","保育園訪問"].includes(lb)?lb:"__c");
-    let h=title+(lb?'<span class="tag">'+esc(lb)+'</span>':"")+'<div style="margin:8px 0"><label style="margin:0 0 4px">この日の設定</label><select id="dk"><option value="">通常（予約受付）</option><option value="お休み">お休み</option><option value="保育園訪問">保育園訪問</option><option value="__c">自由入力…</option></select>'+((kind==="__c"||custom)?'<div class="fl"><input id="ct2" placeholder="例：研修のためお休み" value="'+(kind==="__c"?esc(lb):"")+'"><button class="btn" id="cs">保存</button></div>':"")+'</div>';
-    if(!lb)h+=SL.map(t=>'<div class="row"><b>'+t+'</b><select class="ss" data-t="'+t+'">'+[["ok","ご予約可"],["ng","ご予約不可"],["full","ご予約満"]].map(o=>'<option value="'+o[0]+'"'+(st(sel,t)===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select></div>').join("");
-    p.innerHTML=h;
-    $("dk").value=custom?"__c":kind;
-    $("dk").onchange=()=>{const v=$("dk").value;if(v==="__c"){custom=true;render();return}custom=false;setDay(sel,v);render()};
-    if($("cs"))$("cs").onclick=()=>{const v=$("ct2").value.trim();if(v){custom=false;setDay(sel,v)}render()};
-    p.querySelectorAll(".ss").forEach(el=>el.onchange=()=>{const k=sel+"|"+el.dataset.t;if(el.value==="ok")delete S.status[k];else S.status[k]=el.value;dirty();render()});
+  if(!sel){p.innerHTML='<span class="sm">ご希望の日付を選んでください。</span>';return}
+  const q=sel.split("-").map(Number),dt=q[0]+"年"+q[1]+"月"+q[2]+"日（"+DOW[new Date(q[0],q[1]-1,q[2]).getDay()]+"）",lb=offLabel(sel);
+  if(lb){p.innerHTML='<b>'+dt+'</b><div class="msg bad">'+esc(lb)+'のため、この日はご予約いただけません。</div>';return}
+  let h='<b>'+dt+'</b><div class="slots">'+cfg.slots.map(t=>{const l=passed(sel,t)?"受付終了":(isFull(sel,t)?"ご予約満":"");
+    return '<button class="slot'+(pick===t?" sel":"")+'" data-t="'+t+'"'+(l?" disabled":"")+'>'+hm(t)+(l?'<br><small>'+l+'</small>':"")+'</button>'}).join("")+'</div>';
+  if(pick)h+='<label>お名前（必須）</label><input id="nm" autocomplete="name" value="'+esc(nmv)+'">'+(err?'<div class="err">'+err+'</div>':"")+'<button class="btn" id="go">LINEで予約リクエストを送る</button><div class="msg">LINEの送信ボタンを押すと予約リクエストが届きます。<br>上のボタンを押すとLINEが開き、予約内容が入力された状態になります。</div><div class="sm" style="margin-top:10px">初めての方は、先に<a class="lk2" href="'+esc(cfg.add)+'">友だち追加</a>をお願いします。</div>';
+  else h+='<div class="sm">時間帯を選んでください。</div>';
+  p.innerHTML=h;
+  p.querySelectorAll(".slot").forEach(el=>el.onclick=()=>{pick=el.dataset.t;err="";panel()});
+  if(pick){
+    $("nm").oninput=e=>{nmv=e.target.value};
+    $("go").onclick=()=>{
+      const nm=nmv.trim();
+      if(!nm){err="お名前を入力してください。";panel();return}
+      const msg="【ご予約リクエスト】\n日時："+dt+" "+hm(pick)+"\nお名前："+nm;
+      location.href="https://line.me/R/oaMessage/"+cfg.line+"/?"+encodeURIComponent(msg)};
   }
+}
+
+function adminView(){
+  const od=Object.keys(cfg.offDates).sort(),fu=cfg.full.slice().sort();
+  $("main").innerHTML='<div class="card"><button class="btn sec in" id="back">← お客様用の画面に戻る</button><div class="msg">この画面で変更しても、まだお客様には反映されません。いちばん下の「index.htmlを保存する」で作ったファイルを、GitHubに上書きアップロードすると反映されます。</div></div>'
+  +'<div class="card"><h2>LINE公式アカウントのID</h2><input id="aid" value="'+esc(cfg.line)+'" placeholder="@から始まるID"></div>'
+  +'<div class="card"><h2>毎週のお休み</h2><div class="chips">'+DOW.map((n,i)=>'<label class="chk"><input type="checkbox" data-w="'+i+'"'+(cfg.weeklyOff.includes(i)?" checked":"")+'>'+n+'</label>').join("")+'</div></div>'
+  +'<div class="card"><h2>お休みの日</h2>'+(od.length?od.map(d=>'<div class="row"><span>'+esc(d)+'　'+esc(cfg.offDates[d])+'</span><button class="btn sec in" data-od="'+d+'">削除</button></div>').join(""):'<div class="sm">登録なし</div>')
+  +'<label>日付</label><input type="date" id="odd"><label>表示名（例：お休み、保育園訪問）</label><div class="fl"><input id="odl" placeholder="お休み"><button class="btn in" id="oda">追加</button></div></div>'
+  +'<div class="card"><h2>埋まった枠</h2>'+(fu.length?fu.map(k=>'<div class="row"><span>'+esc(k.replace(/ 0/," "))+'</span><button class="btn sec in" data-fu="'+k+'">削除</button></div>').join(""):'<div class="sm">登録なし</div>')
+  +'<label>日付と時間</label><div class="fl"><input type="date" id="fud"><select id="fus" style="width:110px">'+cfg.slots.map(t=>'<option value="'+t+'">'+hm(t)+'</option>').join("")+'</select><button class="btn in" id="fua">追加</button></div></div>'
+  +'<div class="card"><button class="btn" id="sv" style="margin:0">index.htmlを保存する</button>'+(smsg?'<div class="msg">'+esc(smsg)+'</div>':"")+'</div>';
+  $("back").onclick=()=>{admin=false;render()};
+  $("aid").oninput=e=>{cfg.line=e.target.value.trim()};
+  document.querySelectorAll("[data-w]").forEach(el=>el.onchange=()=>{const w=+el.dataset.w;cfg.weeklyOff=cfg.weeklyOff.filter(x=>x!==w);if(el.checked)cfg.weeklyOff.push(w);cfg.weeklyOff.sort()});
+  document.querySelectorAll("[data-od]").forEach(el=>el.onclick=()=>{delete cfg.offDates[el.dataset.od];adminView()});
+  document.querySelectorAll("[data-fu]").forEach(el=>el.onclick=()=>{cfg.full=cfg.full.filter(x=>x!==el.dataset.fu);adminView()});
+  $("oda").onclick=()=>{const d=$("odd").value;if(d){cfg.offDates[d]=$("odl").value.trim()||"お休み";adminView()}};
+  $("fua").onclick=()=>{const d=$("fud").value,k=d+" "+$("fus").value;if(d&&!cfg.full.includes(k)){cfg.full.push(k);adminView()}};
+  $("sv").onclick=()=>{
+    if(cfg.line&&cfg.line[0]!=="@")cfg.line="@"+cfg.line;
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buildDoc()],{type:"text/html"}));a.download="index.html";
+    document.body.appendChild(a);a.click();a.remove();
+    smsg="保存しました。ダウンロードされた index.html を、GitHubのリポジトリに上書きアップロードして Commit してください。";adminView()};
 }
 
 function buildDoc(){
-  const head=[...document.head.querySelectorAll('meta[charset],meta[name="viewport"],title,meta[name="claude:search"],style')].map(e=>e.outerHTML).join("\n");
-  const seed=JSON.stringify({status:S.status,dayType:S.dayType,pin:S.pin}).replace(/</g,"\\u003c");
-  return '<!DOCTYPE html>\n<html lang="ja" data-theme="light">\n<head>\n'+head+'\n</head>\n<body><div id="root"></div>\n<script type="application/json" id="seed">'+seed+'<\/script>\n<script id="app">'+$("app").textContent+'<\/script>\n</body></html>';
+  const head=[...document.head.children].filter(e=>/^(META|TITLE|STYLE)$/.test(e.tagName)).map(e=>e.outerHTML).join("\n");
+  const A="/*CONFIG"+"-START*/",B="/*CONFIG"+"-END*/";
+  let src=$("app").textContent;
+  const i=src.indexOf(A),j=src.indexOf(B);
+  const hdr=src.slice(i+A.length,src.indexOf("const CONFIG",i)).replace(/^\n/,"");
+  const body=JSON.stringify(cfg,null,1).replace(/</g,"\\u003c");
+  src=src.slice(0,i)+A+"\n"+hdr+"const CONFIG="+body+";\n"+src.slice(j);
+  return '<!DOCTYPE html>\n<html lang="ja">\n<head>\n'+head+'\n</head>\n<body><div id="root"></div>\n<script id="app">'+src+'<\/script>\n</body>\n</html>\n';
 }
-function pubcard(){
-  const c=$("pub");
-  if(mode!=="admin"){c.style.display="none";return}
-  c.style.display="";
-  c.innerHTML='<div class="sm" style="margin-bottom:4px">'+(pending?(standalone?"変更があります。書き出したHTMLをお使いのサーバーに上げ直すと、お客様の画面に反映されます。":"未反映の変更があります。反映するまで、お客様の画面は変わりません。"):"お客様の画面と同じ内容です。")+'</div><button class="btn" id="pb"'+(pending?"":" disabled")+'>'+(standalone?"更新したHTMLを書き出す":"お客様に反映する")+'</button>'+(pmsg?'<div class="sm" style="margin-top:8px">'+esc(pmsg)+'</div>':"");
-  $("pb").onclick=async()=>{
-    if(standalone){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buildDoc()],{type:"text/html"}));a.download="reservation.html";document.body.appendChild(a);a.click();a.remove();pending=false;pmsg="書き出しました。このファイルをサーバーに上げ直してください。";try{localStorage.removeItem(DK)}catch(e){}pubcard();return}
-    pmsg="反映中…";pubcard();
-    try{sessionStorage.setItem("ui",JSON.stringify({mode,sel,cur:fmt(cur)}))}catch(e){}
-    try{await art.publish(buildDoc());pending=false;pmsg="反映しました。"}
-    catch(e){pmsg="反映できませんでした（"+((e&&e.code)||"エラー")+"）。ページを開き直してやり直してください。"}
-    pubcard()};
-}
-function render(){calendar();panel();pubcard()}
 render();
-
-(async()=>{
-  try{if(window.claude&&claude.use){const u=await claude.use("user");own=u?!!(await u.isOwner()):false;art=await claude.use("artifact")}}catch(e){}
-  if(own&&art){$("tg").style.display="inline-flex";setMode(saved&&saved.mode==="admin"?"admin":"customer")}
-  else if(!(window.claude&&claude.use)){standalone=true;
-    try{const d=JSON.parse(localStorage.getItem(DK)||"null");if(d){S.status=d.status||{};S.dayType=d.dayType||{};S.pin=d.pin||S.pin;pending=true}}catch(e){}
-    $("adm").style.display="";$("adm").onclick=e=>{e.preventDefault();locking=true;sel=null;perr="";render();window.scrollTo(0,document.body.scrollHeight)};render()}
-})();
 </script>
 </body>
 </html>
